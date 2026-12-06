@@ -41,6 +41,7 @@ Fill the created file, keeping every section name as `scaffold` wrote it:
 - Sources: one line per raw file, `- <path> · <hash>`, the path and hash copied from `docs/raw-ledger.json`.
 - Facts: numbered `**F-1.**`, `**F-2.**`, each one paraphrased, with the source file named. No word-for-word quotes: a quote is allowed only when `config/pipeline.json` sets `intake.quotes` to `true`.
 - Changes: for each change its kind (add, amend, retire or clarify), the requirement it touches and the facts behind it.
+- First live run: the cheapest end-to-end run to make before the work is cut into tasks, what it should show, and how many tasks the proposal asks for. The owner sees this cost before approving.
 - Contradictions with other sources and with requirements in force, and open questions. A change with an open question does not go into requirements.
 
 ## 3. Check and hand over
