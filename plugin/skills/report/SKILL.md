@@ -11,7 +11,7 @@ You write one report, `$ARGUMENTS`: facts with the evidence behind each. No titl
 ## How this skill works
 
 - Every core command is called as `npx --no-install noomoo <command>` on npm and as `pnpm exec noomoo <command>` on pnpm, `yarn exec -- noomoo <command>` on yarn, `bun x --no-install noomoo <command>` on bun (the `packageManager` field of `package.json` decides, the lock file when the field is absent or names a manager the core does not support); each of them resolves to the `noomoo` package installed in the project. Use the form of the project's manager wherever a command is written below. If the command reports that the package is missing, ask the user to add it with the project's package manager and wait. Never fetch it any other way.
-- Names of document sections, header keys and states are the words of the project and its language. Copy them from the output of `scaffold` and from the templates shipped in the package, never from memory, and never translate them.
+- Names of document sections, header keys and states are the words of the project and its language. Copy them from the output of `scaffold` and from the file it wrote, never from memory, and never translate them.
 - A document is never created by hand: `scaffold` gives the file a correct name, a free number where the layer has numbers, and the shape that `validate` accepts.
 - Talk to the user in the language the user writes in. The documents are written in the language of the project, which the scaffold output shows.
 - Commit messages and pull request text carry no assistant signatures. You do not commit unless the user asks.
