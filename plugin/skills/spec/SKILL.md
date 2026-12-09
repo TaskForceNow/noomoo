@@ -23,7 +23,7 @@ Create the documents in this order: requirement, use case, feature, task. A late
 1. **Requirement.** What must be true, one verifiable statement per requirement.
 2. **Use case.** Who does what to get that result, with the checkable outcomes.
 3. **Feature.** The user-visible capability that realizes the use case.
-4. **Task.** One piece of work that realizes the feature and names the requirements it covers.
+4. **Task.** One piece of work that realizes the feature and names the requirements it covers. Before you create it, follow "Meaning review before the task".
 
 ## Creating one document
 
@@ -67,6 +67,17 @@ Exit code 0 closes the document. Any other exit code: retell every finding of le
 
 One check cannot pass early: a feature that lists no task fails until the task exists. Create the task right after the feature, write the task id into the feature, and treat the feature and the task as closed together by one run of `validate` that ends with exit code 0. Every other document is closed by its own run before the next one is created.
 
+## Meaning review before the task
+
+When the requirement, the use case and the feature are closed by `validate` and before the task is created, offer the user a review of their meaning: `/noomoo:doc-review --radius <paths of the requirement, the use case and the feature>`. The radius adds the documents linked to them and the documents with the same entities and states. Say that the review costs subagent runs and that its report goes to the reports layer.
+
+- The user declines: create the task.
+- The user agrees: run the `doc-review` skill with that scope and wait for its report. Take `blockers` from the output of `doc-review-report`. When `blockers` is greater than zero, do not create the task: retell each blocker with its question and options and stop until the owner decides on every one of them. The owner decides by editing the documents, by answering the question in the documents, or by telling you to go on; after edits run `validate --no-write` again and offer the review again. When `blockers` is zero, retell the other findings in one line each and create the task.
+
+Reports of the architecture view (`--arch`) do not stop the task: you do not read their blockers and do not wait for decisions on them. The `architect` skill retells them to the owner.
+
+The review runs only here and when the user asks for it. Do not run it in `validate`, in stamps or in pull request checks, and do not edit documents to remove a finding yourself.
+
 ## Final report
 
-Name the four documents with their ids and paths, say that the last `validate` run ended with exit code 0 and paste its output, and list what is left to the user: reading the documents and deciding whether the task goes to a task run.
+Name the four documents with their ids and paths and, when the meaning review ran, the path of its report, say that the last `validate` run ended with exit code 0 and paste its output, and list what is left to the user: reading the documents and deciding whether the task goes to a task run.

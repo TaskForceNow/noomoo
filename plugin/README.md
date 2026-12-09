@@ -60,6 +60,7 @@ Document templates and the review rubrics ship with the core package (`node_modu
 | `/noomoo:architect` | Writes a decision record, an architecture slice or a data document. |
 | `/noomoo:intake` | Turns raw material or a forwarded message into an intake proposal for the owner. |
 | `/noomoo:report` | Writes a report of findings or of a change made to a live system, with its evidence. |
+| `/noomoo:doc-review` | Reviews the meaning of the documents: subagents judge groups of statements and walk the scenarios, a fresh pass tries to refute every blocker and major finding. Writes nothing to the documents. |
 
 ## What the plugin runs
 
