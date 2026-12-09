@@ -66,8 +66,21 @@ Read the rules in `docs/data/TEMPLATES.md` when the project has the file; the sc
 npx --no-install noomoo validate --no-write
 ```
 
-Exit code 0 closes the document. Any other exit code: retell every finding of level `error` to the user in one line with the file and the rule, fix the document and run the command again. Findings of lower levels you mention once and do not block on. Do not edit the validators, the configuration or documents other than the one you are writing to make a check pass, and do not skip a check. A value that a finding rejects is listed in the finding itself: take it from there.
+Exit code 0 closes the document. Any other exit code: retell every finding of level `error` to the user in one line with the file and the rule, fix the document and run the command again. Findings of lower levels you mention once and do not block on. Do not edit the validators, the configuration or documents other than the one you are writing to make a check pass, and do not skip a check; another document is edited only on the owner's word after an architecture review (section «Architecture review of the slice»). A value that a finding rejects is listed in the finding itself: take it from there.
+
+## Architecture review of the slice
+
+When `validate --no-write` has closed a slice you wrote or edited with exit code 0, offer the user an architecture review of that slice: `/noomoo:doc-review --radius <path of the slice> --arch`. The review compares the decisions of the slice with the decision records, the other slices, the contracts, the entities, the requirements and the use cases linked to it, and walks the cross-cutting questions of the architecture. Say what it costs: one judge subagent for the slice and the refuters of its blockers and major findings, about 0.2 million tokens for one slice; its report goes to the reports layer. Offer it only after a slice: a decision record and a data layer document do not get it.
+
+- The user declines: go on with the next document, or finish as before when it was the last one.
+- The user agrees: run the `doc-review` skill with that scope and wait for its report. Take `blockers` from the output of `doc-review-report`. Retell the findings that are not blockers in one line each, whatever `blockers` is. When `blockers` is greater than zero, also retell each blocker with its question and options, ask the owner to decide on each, and wait for the answer before you go on.
+
+A blocker does not undo the slice: the slice stays written, you do not revert or delete it, and you never edit it on your own to remove a finding. The owner decides on each blocker: an edit of the slice, which you make when the owner tells you to; an edit of another document the finding quotes (a decision record, a document under `docs/ui/`, a contract), which the owner makes or tells you to make, the only case in which you edit a document other than your own; or keeping the documents as they are. After any edit run `validate --no-write` again and offer the review again. A blocker of this review does not stop the `spec` skill from creating tasks.
+
+When the user asks for several documents, offer the review after each slice once it is closed by `validate`, and go on with the next document after the review or the refusal.
+
+The architecture review runs only here and when the user asks for it. Do not run it in `validate`, in stamps or in pull request checks.
 
 ## Final report
 
-Name each document with its `path`, say that the last `validate` run ended with exit code 0 and paste its output, and list what is left to the user: reading the documents and deciding what is built from them.
+Name each document with its `path`, say that the last `validate` run ended with exit code 0 and paste its output, and list what is left to the user: reading the documents and deciding what is built from them. When the architecture review ran, name the path of every report it wrote and the number of blockers in each, the last one first, and name every other document you edited on the owner's word with its `path`.
