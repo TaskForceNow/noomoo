@@ -1,0 +1,21 @@
+{
+  "name": "noomoo",
+  "version": "3.2.0",
+  "description": "The noomoo development workflow for Codex: project status, documentation checks, task gates, setup with a preview plan and manifest-based rollback.",
+  "author": {
+    "name": "Task Force",
+    "url": "https://noomoo.dev"
+  },
+  "homepage": "https://noomoo.dev",
+  "repository": "https://github.com/TaskForceNow/noomoo",
+  "license": "Apache-2.0",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "noomoo",
+    "shortDescription": "Deterministic checks and lifecycle gates from specification to a verified pull request.",
+    "developerName": "Task Force",
+    "category": "Developer Tools",
+    "websiteURL": "https://noomoo.dev",
+    "privacyPolicyURL": "https://noomoo.dev/privacy/"
+  }
+}
