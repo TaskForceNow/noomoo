@@ -1,6 +1,6 @@
 # noomoo
 
-[![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) ![platforms: Windows | macOS | Linux](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-blue) ![languages: 8](https://img.shields.io/badge/languages-8-brightgreen) ![Claude Code: plugin](https://img.shields.io/badge/Claude%20Code-plugin-D97757)
+[![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) ![platforms: Windows | macOS | Linux](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-blue) ![languages: 8](https://img.shields.io/badge/languages-8-brightgreen) ![Claude Code: plugin](https://img.shields.io/badge/Claude%20Code-plugin-D97757) ![Codex: plugin](https://img.shields.io/badge/Codex-plugin-10A37F)
 
 [English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Español](README.es.md) · **Français** · [Português](README.pt-BR.md) · [中文](README.zh-CN.md) · [日本語](README.ja.md)
 
@@ -56,11 +56,11 @@ La CI vous dit si le code compile et si les tests passent. **La CI vérifie le c
 
 ---
 
-## noomoo pour Claude Code
+## noomoo pour Claude Code et Codex
 
 noomoo est la couche de contrôle d'ingénierie pour les agents de code. Il vérifie ce qui s'est réellement passé dans le dépôt au lieu de faire confiance à ce que dit un agent : vérifications déterministes sur les documents, Git, les tests et la CI, portes de cycle de vie liées à la révision courante, état des revues et statut du projet.
 
-Ce plugin apporte les workflows de noomoo dans Claude Code sous forme de skills. Chaque skill appelle le paquet du noyau noomoo installé dans votre projet ; le noyau est la source de vérité pour la validation et l'acceptation. Une phase de travail est close par le code de sortie d'une commande du noyau, pas par le rapport de l'agent. Le plugin ne remplace ni Git, ni vos tests, ni votre CI, ni la politique de votre dépôt.
+Ce plugin apporte les workflows de noomoo dans Claude Code et Codex sous forme de skills. Chaque skill appelle le paquet du noyau noomoo installé dans votre projet ; le noyau est la source de vérité pour la validation et l'acceptation. Une phase de travail est close par le code de sortie d'une commande du noyau, pas par le rapport de l'agent. Le plugin ne remplace ni Git, ni vos tests, ni votre CI, ni la politique de votre dépôt. Vous pouvez exécuter tout le pipeline avec Claude Code, avec Codex seul (sans Claude Code installé) ou directement depuis la CLI.
 
 ## Prérequis
 
@@ -76,70 +76,76 @@ yarn add -D noomoo
 bun add -d noomoo
 ```
 
-- GitHub CLI (`gh`), connecté, pour les étapes de `/noomoo:task` qui lisent la pull request, ses exécutions de CI et l'identité du relecteur.
+- GitHub CLI (`gh`), connecté, pour les étapes de `noomoo:task` qui lisent la pull request, ses exécutions de CI et l'identité du relecteur.
 
-Superpowers est facultatif : s'il est installé, `/noomoo:task` délègue à ses skills la conception, l'implémentation pilotée par les tests, la revue et la vérification ; sans lui, le skill mène les mêmes phases lui-même. Les deux chemins closent chaque phase avec les mêmes commandes du noyau.
+Superpowers est facultatif : s'il est installé, `noomoo:task` délègue à ses skills la conception, l'implémentation pilotée par les tests, la revue et la vérification ; sans lui, le skill mène les mêmes phases lui-même. Les deux chemins closent chaque phase avec les mêmes commandes du noyau.
 
 ## Prise en main
 
 1. Installez le paquet du noyau comme indiqué ci-dessus.
-2. Dans Claude Code, lancez `/noomoo:setup`. Il affiche le plan d'installation et ne change rien avant votre confirmation. La même chose depuis un terminal : `npx --no-install noomoo setup` affiche le plan, `npx --no-install noomoo setup --yes` l'applique et l'enregistre dans `.noomoo/setup-manifest.json`.
-3. Intégrez l'installation dans votre branche principale par sa propre pull request depuis une branche de service comme `chore/noomoo-setup`.
-4. Lancez `/noomoo:start` pour voir où en est le projet et quoi faire ensuite.
+2. Lancez `/noomoo:setup` dans Claude Code ou `$noomoo:setup` dans Codex. Il affiche le plan d'installation et ne change rien avant votre confirmation. La même chose depuis un terminal : `npx --no-install noomoo setup` affiche le plan, `npx --no-install noomoo setup --yes` l'applique et l'enregistre dans `.noomoo/setup-manifest.json`. L'installation crée aussi `AGENTS.md` et `.codex/config.toml` (avec le serveur local `noomoo mcp` pour Codex).
+3. Si vous utilisez Codex sans Claude Code, définissez `"judge": { "provider": "codex" }` dans `config/pipeline.json` (ou `NOOMOO_JUDGE_PROVIDER=codex`) afin que les portes basées sur un modèle utilisent la CLI Codex.
+4. Intégrez l'installation dans votre branche principale par sa propre pull request depuis une branche de service comme `chore/noomoo-setup`.
+5. Lancez `/noomoo:start` (Claude Code) ou `$noomoo:start` (Codex) pour voir où en est le projet et quoi faire ensuite.
 
-`/noomoo:rollback` retire l'installation d'après son manifeste : il affiche d'abord le plan et conserve les fichiers que vous avez modifiés après l'installation.
+`noomoo:rollback` retire l'installation d'après son manifeste : il affiche d'abord le plan et conserve les fichiers que vous avez modifiés après l'installation.
 
 ## De l'idée à la pull request
 
 noomoo couvre tout le flux de livraison, et chaque étape laisse un document ou un fait que l'étape suivante vérifie :
 
-1. **Intake.** `/noomoo:intake` transforme une matière brute en proposition pour le responsable.
-2. **Spécification.** `/noomoo:spec` décrit le travail comme une chaîne traçable : exigence → cas d'utilisation → fonctionnalité → tâche.
-3. **Conception.** `/noomoo:architect` rédige des enregistrements de décision, des coupes d'architecture et des documents de données.
+1. **Intake.** `noomoo:intake` transforme une matière brute en proposition pour le responsable.
+2. **Spécification.** `noomoo:spec` décrit le travail comme une chaîne traçable : exigence → cas d'utilisation → fonctionnalité → tâche.
+3. **Conception.** `noomoo:architect` rédige des enregistrements de décision, des coupes d'architecture et des documents de données.
 4. **Préparation.** Une tâche n'est prise en charge que lorsque la porte de préparation la juge exécutable sans deviner.
 5. **Plan.** Le plan d'implémentation est un document versionné, relu et approuvé avant toute modification du code.
-6. **Livraison.** `/noomoo:task` mène la tâche par l'implémentation pilotée par les tests, la revue et la vérification complète jusqu'à une pull request.
-7. **Rapport.** `/noomoo:report` consigne des constats ou une modification d'un système en production avec ses preuves.
+6. **Livraison.** `noomoo:task` mène la tâche par l'implémentation pilotée par les tests, la revue et la vérification complète jusqu'à une pull request.
+7. **Rapport.** `noomoo:report` consigne des constats ou une modification d'un système en production avec ses preuves.
 
 Les modèles de documents et les grilles de revue sont livrés avec le paquet du noyau (`node_modules/noomoo/docs/`). Les documents sont créés avec `noomoo scaffold`, qui affiche la forme exacte, pour que noms, sections et liens restent vérifiables.
 
 ## Skills
 
+Invoquez les skills avec `/noomoo:<skill>` dans Claude Code et `$noomoo:<skill>` dans Codex.
+
 | Skill | Ce qu'il fait |
 |---|---|
-| `/noomoo:start` | Montre où en est le projet et la prochaine étape, d'après `noomoo next`. |
-| `/noomoo:status` | Montre le statut du projet : protection, dernière vérification, travail en cours, points à traiter. En lecture seule ; il ne lance pas de validation pour redessiner le statut. |
-| `/noomoo:doctor` | Vérifie l'installation de noomoo dans le dépôt. En lecture seule, fonctionne avant l'installation. |
-| `/noomoo:setup` | Installe noomoo dans le dépôt : affiche le plan, l'applique sur votre oui. |
-| `/noomoo:rollback` | Annule l'installation d'après son manifeste : affiche le plan, l'applique sur votre oui. |
-| `/noomoo:validate` | Vérifie la documentation du projet avec `noomoo validate`. N'écrit rien. |
-| `/noomoo:spec` | Décrit un nouveau travail comme exigence, cas d'utilisation, fonctionnalité et tâche avant sa réalisation. |
-| `/noomoo:task <TASK-NNN>` | Mène une tâche de son document jusqu'à une pull request à travers les portes de noomoo. Le point d'entrée de la livraison d'une tâche. |
-| `/noomoo:architect` | Rédige un enregistrement de décision, une coupe d'architecture ou un document de données. |
-| `/noomoo:intake` | Transforme une matière brute ou un message transféré en proposition d'intake pour le responsable. |
-| `/noomoo:report` | Rédige un rapport de constats ou d'une modification apportée à un système en production, avec ses preuves. |
+| `noomoo:start` | Montre où en est le projet et la prochaine étape, d'après `noomoo next`. |
+| `noomoo:status` | Montre le statut du projet : protection, dernière vérification, travail en cours, points à traiter. En lecture seule ; il ne lance pas de validation pour redessiner le statut. |
+| `noomoo:doctor` | Vérifie l'installation de noomoo dans le dépôt. En lecture seule, fonctionne avant l'installation. |
+| `noomoo:setup` | Installe noomoo dans le dépôt : affiche le plan, l'applique sur votre oui. |
+| `noomoo:rollback` | Annule l'installation d'après son manifeste : affiche le plan, l'applique sur votre oui. |
+| `noomoo:validate` | Vérifie la documentation du projet avec `noomoo validate`. N'écrit rien. |
+| `noomoo:spec` | Décrit un nouveau travail comme exigence, cas d'utilisation, fonctionnalité et tâche avant sa réalisation. |
+| `noomoo:task <TASK-NNN>` | Mène une tâche de son document jusqu'à une pull request à travers les portes de noomoo. Le point d'entrée de la livraison d'une tâche. |
+| `noomoo:architect` | Rédige un enregistrement de décision, une coupe d'architecture ou un document de données. |
+| `noomoo:intake` | Transforme une matière brute ou un message transféré en proposition d'intake pour le responsable. |
+| `noomoo:report` | Rédige un rapport de constats ou d'une modification apportée à un système en production, avec ses preuves. |
+| `noomoo:doc-review` | Relit le sens des documents du projet : des sous-agents évaluent des groupes d'énoncés et parcourent les scénarios, puis une nouvelle passe tente de réfuter chaque bloquant et constat majeur. N'écrit rien dans les documents. |
 
 ## Ce que le plugin exécute
 
 Les skills lancent le noyau avec le gestionnaire de paquets du projet et ne le téléchargent jamais : `npx --no-install noomoo`, `pnpm exec noomoo`, `yarn exec -- noomoo` ou `bun x --no-install noomoo`. Si le paquet est absent, le skill vous demande de l'installer et s'arrête.
 
-Les skills n'autorisent à l'avance aucune commande shell ni aucune modification de fichier. Claude Code vous demande avant chaque commande du noyau et chaque modification ; depuis cette demande, vous pouvez autoriser une commande pour le projet.
+Les skills n'autorisent à l'avance aucune commande shell ni aucune modification de fichier. Votre agent (Claude Code ou Codex) vous demande avant chaque commande du noyau et chaque modification ; depuis cette demande, vous pouvez autoriser une commande pour le projet.
 
 Le plugin n'a pas de hooks : il n'exécute rien de lui-même, seulement les skills que vous appelez.
 
-Le plugin lui-même n'installe rien dans Git ni dans GitHub. Lorsque vous confirmez l'installation, le noyau peut ajouter des hooks Git dans `.githooks/` (`pre-commit` et `pre-push` lancent les vérifications de documentation, `commit-msg` rejette les signatures d'IA). Lorsque noomoo gère les hooks du projet, l'installation peut configurer `core.hooksPath` vers le répertoire de hooks géré par noomoo. Une configuration de hooks existante gérée par l'utilisateur est préservée selon les règles de propriété de l'installation. L'installation ajoute aussi le workflow GitHub Actions `.github/workflows/noomoo.yml`. Elle ne modifie ni la protection des branches, ni les webhooks, ni les secrets sur GitHub. `/noomoo:rollback` retire le tout.
+Le plugin lui-même n'installe rien dans Git ni dans GitHub. Lorsque vous confirmez l'installation, le noyau peut ajouter des hooks Git dans `.githooks/` (`pre-commit` et `pre-push` lancent les vérifications de documentation, `commit-msg` rejette les signatures d'IA), `.codex/config.toml` (le serveur local `noomoo mcp` pour Codex) et le workflow GitHub Actions `.github/workflows/noomoo.yml`. Lorsque noomoo gère les hooks du projet, l'installation peut configurer `core.hooksPath` vers le répertoire de hooks géré par noomoo. Une configuration de hooks existante gérée par l'utilisateur est préservée selon les règles de propriété de l'installation. Elle ne modifie ni la protection des branches, ni les webhooks, ni les secrets sur GitHub. `noomoo:rollback` retire le tout.
 
-`/noomoo:task` travaille sur une branche séparée, dans un worktree Git sous `.worktrees/` quand le projet le demande. Il pousse la branche et ouvre une pull request uniquement après votre accord explicite, et ne fusionne jamais.
+`noomoo:task` travaille sur une branche séparée, dans un worktree Git sous `.worktrees/` quand le projet le demande. Il pousse la branche et ouvre une pull request uniquement après votre accord explicite, et ne fusionne jamais.
 
 ## Données et accès réseau
 
 - Le plugin ne contient aucun code réseau ni aucune télémétrie. Le paquet public du noyau noomoo ne contient aucun émetteur de télémétrie.
 - Le noyau écrit dans votre dépôt : documents, configuration, hooks Git, un workflow de CI et un journal local de commandes ignoré par git, `docs/validation/events.jsonl`. L'installation affiche chaque fichier qu'elle va créer avant d'écrire.
 - Les commandes qui lisent une pull request, des exécutions de CI ou l'identité du relecteur appellent l'API GitHub avec votre jeton ou votre connexion `gh`.
-- La revue par modèle (`task-ready`, `plan-ready --judge`, `estimate`) lance la CLI Claude installée sur votre machine avec des outils en lecture seule et lui transmet le texte du document relu. Ce texte part chez le fournisseur de Claude sous votre propre compte et vos propres conditions.
-- Git, `gh` et Claude Code communiquent avec leurs propres services, sous leur propre authentification et leurs propres politiques.
+- La revue par modèle (`task-ready`, `plan-ready --judge`, `estimate`) lance la CLI juge configurée sur votre machine (Claude CLI par défaut, ou Codex CLI quand `judge.provider` vaut `codex` ; le noyau prend aussi en charge les CLI OpenCode et Antigravity) en lecture seule et lui transmet le texte du document relu. Ce texte part chez le fournisseur choisi sous votre propre compte et vos propres conditions.
+- Git, `gh`, Claude Code et Codex communiquent avec leurs propres services, sous leur propre authentification et leurs propres politiques.
 
 ## Installer le plugin
+
+### Claude Code
 
 Installez le plugin dans Claude Code depuis le marketplace de ce dépôt :
 
@@ -164,6 +170,32 @@ claude --plugin-dir noomoo-plugin-<version>.zip
 ```
 
 Utilisez l'archive du plugin de la même version que le paquet du noyau installé dans votre projet.
+
+### Codex
+
+Installez le plugin dans Codex depuis le marketplace de ce dépôt :
+
+```bash
+codex plugin marketplace add TaskForceNow/noomoo
+codex plugin add noomoo@noomoo
+```
+
+Les 12 skills deviennent alors disponibles dans Codex via `$noomoo:<skill>` (par exemple `$noomoo:setup`, `$noomoo:start`, `$noomoo:status`, `$noomoo:task`).
+
+Pour exécuter tout le pipeline **avec Codex seul (sans Claude Code installé)** :
+
+1. Exécutez `npx --no-install noomoo setup --yes` (ou `$noomoo:setup`). L'installation crée `AGENTS.md` et `.codex/config.toml`, en connectant le serveur local `noomoo mcp` (`noomoo_status`, `noomoo_next`, `noomoo_validate`, `noomoo_doctor`, `noomoo_evidence`, `noomoo_gate`) dans les projets que vous déclarez comme fiables dans Codex.
+2. Dirigez les portes basées sur un modèle (`task-ready`, `plan-ready --judge`, `estimate`) vers la CLI Codex dans `config/pipeline.json` :
+
+```json
+{
+  "judge": {
+    "provider": "codex"
+  }
+}
+```
+
+Vous pouvez aussi remplacer le fournisseur par session avec `NOOMOO_JUDGE_PROVIDER=codex`, choisir le modèle Codex avec `judge.codexModel` (ou `NOOMOO_CODEX_JUDGE_MODEL`) et indiquer un binaire hors `PATH` avec `CODEX_BIN`.
 
 ## Projets sur noomoo 2.x
 
